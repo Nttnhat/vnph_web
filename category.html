@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Danh sách sản phẩm | VNPH</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#2b427d",
+              "brand-cream": "#FFFBEB",
+              "pnj-brown": "#a33629",
+              "on-surface-variant": "#444650",
+            },
+          },
+        },
+      };
+    </script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Manrope", sans-serif;
+        background: #efefef;
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+
+      .product-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      }
+    </style>
+  </head>
+
+  <body>
+    <script src="products.js"></script>
+
+    <div id="header2"></div>
+
+    <script>
+      function removeVN(str) {
+        return str
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "D");
+      }
+
+      fetch("header2.html")
+        .then((res) => res.text())
+        .then((data) => {
+          document.getElementById("header2").innerHTML = data;
+
+          const searchInput = document.querySelector(
+            "#header2 input[placeholder*='Tìm']",
+          );
+
+          const searchIcon = [
+            ...document.querySelectorAll("#header2 .material-symbols-outlined"),
+          ].find((icon) => icon.innerText.trim() === "search");
+
+          const searchBox = searchInput.closest(".relative");
+
+          const suggestBox = document.createElement("div");
+          suggestBox.className =
+            "absolute left-0 top-full mt-2 w-full bg-white border border-gray-200 rounded-lg shadow-lg z-[9999] hidden max-h-[320px] overflow-y-auto";
+
+          searchBox.appendChild(suggestBox);
+
+          function doSearch() {
+            const keyword = searchInput.value.trim();
+
+            if (keyword !== "") {
+              window.location.href =
+                "category.html?search=" + encodeURIComponent(keyword);
+            }
+          }
+
+          function showSuggestions() {
+            const keyword = removeVN(searchInput.value.trim().toLowerCase());
+
+            if (!keyword) {
+              suggestBox.classList.add("hidden");
+              suggestBox.innerHTML = "";
+              return;
+            }
+
+            const results = products
+              .filter((p) =>
+                removeVN((p.title || "").toLowerCase()).includes(keyword),
+              )
+              .slice(0, 6);
+
+            if (results.length === 0) {
+              suggestBox.innerHTML = `
+                <div class="px-4 py-3 text-xs text-gray-500">
+                  Không tìm thấy sản phẩm
+                </div>
+              `;
+              suggestBox.classList.remove("hidden");
+              return;
+            }
+
+            suggestBox.innerHTML = results
+              .map(
+                (p) => `
+                  <div
+                    class="suggest-item flex items-center gap-3 px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                    data-id="${p.id}"
+                  >
+                    <img
+                      src="images/${p.images[0]}"
+                      class="w-12 h-12 object-contain bg-gray-50 rounded"
+                    />
+
+                    <div class="flex-1">
+                      <p class="text-xs font-semibold text-[#2B427D] leading-snug">
+                        ${p.title}
+                      </p>
+
+                      <p class="text-xs text-[#d88900] font-bold mt-1">
+                        ${p.price.toLocaleString("vi-VN")}đ
+                      </p>
+                    </div>
+                  </div>
+                `,
+              )
+              .join("");
+
+            suggestBox.classList.remove("hidden");
+          }
+
+          searchInput.addEventListener("input", showSuggestions);
+
+          searchInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              doSearch();
+            }
+          });
+
+          if (searchIcon) {
+            searchIcon.addEventListener("click", doSearch);
+          }
+
+          suggestBox.addEventListener("click", function (e) {
+            const item = e.target.closest(".suggest-item");
+            if (!item) return;
+
+            const product = products.find((p) => p.id === item.dataset.id);
+            if (!product) return;
+
+            localStorage.setItem("selectedProduct", JSON.stringify(product));
+            window.location.href = "product-detail.html";
+          });
+
+          document.addEventListener("click", function (e) {
+            if (!searchBox.contains(e.target)) {
+              suggestBox.classList.add("hidden");
+            }
+          });
+
+          const personIcon = [
+            ...document.querySelectorAll("#header2 .material-symbols-outlined"),
+          ].find((icon) => icon.innerText.trim() === "person");
+
+          if (personIcon) {
+            const accountBtn = personIcon.closest(
+              ".flex.flex-col.items-center",
+            );
+
+            if (accountBtn) {
+              accountBtn.onclick = function () {
+                window.location.href = "profile.html";
+              };
+            }
+          }
+        });
+    </script>
+
+    <main class="max-w-[1280px] mx-auto px-8 py-5">
+      <div
+        id="product-list"
+        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-7"
+      ></div>
+    </main>
+
+    <script>
+      function highlight(text, keyword) {
+        if (!keyword) return text;
+
+        const regex = new RegExp(`(${keyword})`, "gi");
+
+        return text.replace(
+          regex,
+          "<span style='color:red;font-weight:bold'>$1</span>",
+        );
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        const raw = params.get("search") || "";
+        const keyword = removeVN(raw.toLowerCase());
+
+        let list = products.slice(0, 20);
+
+        if (keyword) {
+          list = products.filter((p) => {
+            return removeVN((p.title || "").toLowerCase()).includes(keyword);
+          });
+        }
+
+        const container = document.getElementById("product-list");
+
+        container.innerHTML = "";
+
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-4 text-center py-20 text-gray-500">
+              Không tìm thấy sản phẩm phù hợp
+            </div>
+          `;
+          return;
+        }
+
+        list.forEach((p) => {
+          container.innerHTML += `
+            <div
+              class="product-card bg-white rounded-sm cursor-pointer transition-all px-5 py-6 min-h-[310px]"
+              data-id="${p.id}"
+            >
+              <div class="h-[190px] flex items-center justify-center mb-4">
+                <img
+                  src="images/${p.images[0]}"
+                  class="max-h-full max-w-full object-contain"
+                  alt="${p.title}"
+                />
+              </div>
+
+              <div class="text-center text-[11px] text-black min-h-[34px] leading-snug">
+                ${highlight(p.title, raw)}
+              </div>
+
+              <div class="text-center text-[#d88900] font-semibold text-[11px] mt-2">
+                ${p.price.toLocaleString("vi-VN")}đ
+              </div>
+            </div>
+          `;
+        });
+
+        document.addEventListener("click", function (e) {
+          const card = e.target.closest(".product-card");
+          if (!card) return;
+
+          const product = products.find((p) => p.id === card.dataset.id);
+          if (!product) return;
+
+          localStorage.setItem("selectedProduct", JSON.stringify(product));
+          window.location.href = "product-detail.html";
+        });
+      });
+    </script>
+
+    <script src="products.js"></script>
+    <script src="search-global.js"></script>
+  </body>
+</html>

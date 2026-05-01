@@ -1,0 +1,186 @@
+<header class="bg-white sticky top-0 z-50 shadow-sm">
+  <!-- Top Header with Logo Centered -->
+  <div class="border-b border-gray-100">
+    <div
+      class="flex justify-between items-center w-full px-8 py-4 max-w-[1280px] mx-auto"
+    >
+      <div class="flex-1 flex items-center space-x-6">
+        <span class="material-symbols-outlined text-primary cursor-pointer">
+          menu
+        </span>
+
+        <div class="relative w-full max-w-xs">
+          <input
+            class="w-full pl-4 pr-10 py-2 bg-gray-100 rounded-xl border-none text-sm focus:ring-1 focus:ring-primary"
+            placeholder="Tìm kiếm nhanh"
+            type="text"
+          />
+          <span
+            class="material-symbols-outlined absolute right-3 top-2 text-on-surface-variant text-xl"
+          >
+            search
+          </span>
+        </div>
+      </div>
+
+      <!-- ✅ LOGO ĐÃ ĐỔI -->
+      <div class="flex-1 flex justify-center items-center space-x-2">
+        <a href="index.html" class="flex items-center space-x-2">
+          <span class="text-2xl font-bold tracking-widest text-[#304c89]">
+            VNPH
+          </span>
+          <img
+            src="z7775940255487_bdf4b27d48b6ac75df03653463732db2.jpg"
+            class="h-10"
+          />
+        </a>
+      </div>
+
+      <div class="flex-1 flex justify-end items-center space-x-8">
+        <div class="flex flex-col items-center cursor-pointer group">
+          <span
+            class="material-symbols-outlined text-primary group-hover:opacity-70 transition-opacity"
+          >
+            favorite
+          </span>
+          <span class="text-[10px] uppercase font-bold text-primary">
+            Yêu thích
+          </span>
+        </div>
+
+        <div class="flex flex-col items-center cursor-pointer group">
+          <span
+            class="material-symbols-outlined text-primary group-hover:opacity-70 transition-opacity"
+          >
+            person
+          </span>
+          <span class="text-[10px] uppercase font-bold text-primary">
+            Tài khoản
+          </span>
+        </div>
+
+        <a
+          class="flex flex-col items-center cursor-pointer group"
+          href="cart.html"
+        >
+          <span
+            class="material-symbols-outlined text-primary group-hover:opacity-70 transition-opacity"
+          >
+            shopping_bag
+          </span>
+          <span class="text-[10px] uppercase font-bold text-primary">
+            Giỏ hàng
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub Header -->
+  <div class="bg-brand-cream border-b border-gray-100">
+    <div
+      class="max-w-[1280px] mx-auto px-8 py-3 flex items-center justify-start space-x-12"
+    >
+      <a
+        class="text-primary font-bold text-sm uppercase tracking-wider hover:text-pnj-brown transition-colors"
+        href="index.html"
+      >
+        Bộ sưu tập
+      </a>
+
+      <a
+        class="text-primary font-bold text-sm uppercase tracking-wider border-b-2 border-primary"
+        href="category.html"
+      >
+        Trang sức
+      </a>
+
+      <a
+        class="text-primary font-bold text-sm uppercase tracking-wider hover:text-pnj-brown transition-colors"
+        href="#"
+      >
+        Bán chạy
+      </a>
+
+      <a
+        class="text-primary font-bold text-sm uppercase tracking-wider hover:text-pnj-brown transition-colors"
+        href="#"
+      >
+        Khuyến mãi
+      </a>
+    </div>
+  </div>
+  <script>
+    document.addEventListener("click", function (e) {
+      const searchIcon = e.target.closest(".material-symbols-outlined");
+
+      if (!searchIcon) return;
+      if (searchIcon.innerText.trim() !== "search") return;
+
+      const input = searchIcon.closest("div").querySelector("input");
+
+      if (!input) return;
+
+      const keyword = input.value.trim();
+
+      if (keyword !== "") {
+        window.location.href =
+          "category.html?search=" + encodeURIComponent(keyword);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+
+      const input = e.target;
+
+      if (!input || input.tagName !== "INPUT") return;
+
+      if (input.placeholder.includes("Tìm")) {
+        const keyword = input.value.trim();
+
+        if (keyword !== "") {
+          window.location.href =
+            "category.html?search=" + encodeURIComponent(keyword);
+        }
+      }
+    });
+  </script>
+  <!-- (GIỮ NGUYÊN HEADER CỦA BẠN Ở TRÊN) -->
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // lấy input search
+      const input = document.querySelector("input[placeholder*='Tìm']");
+
+      // tìm đúng icon search (KHÔNG ảnh hưởng icon khác)
+      let searchIcon = null;
+
+      document
+        .querySelectorAll(".material-symbols-outlined")
+        .forEach((icon) => {
+          if (icon.innerText.trim() === "search") {
+            searchIcon = icon;
+          }
+        });
+
+      if (!input || !searchIcon) return;
+
+      function search() {
+        const keyword = input.value.trim();
+        if (!keyword) return;
+
+        window.location.href =
+          "category.html?search=" + encodeURIComponent(keyword);
+      }
+
+      // click icon
+      searchIcon.addEventListener("click", search);
+
+      // enter
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") search();
+      });
+    });
+  </script>
+</header>
